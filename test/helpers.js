@@ -26,20 +26,18 @@ async function startServer(t, options) {
 
 // Same, but in its own process: the test runner swallows uncaught exceptions,
 // so a crash can only be seen from outside.
-async function startServerProcess(t) {
-    const script = `
-        const { app } = require('./server').createServer();
-        app.listen(0, () => process.send(app.address().port));
-    `;
-    const child = spawn(process.execPath, ['-e', script], {
+async function startServerProcess(t, env) {
+    const child = spawn(process.execPath, ['index.js'], {
         cwd: path.join(__dirname, '..'),
-        stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+        env: { ...process.env, PORT: '0', ...env },
+        stdio: ['ignore', 'pipe', 'inherit'],
     });
     t.after(() => child.kill('SIGKILL'));
-    const port = await next(child, 'message');
+    const port = Number(/Listening on port (\d+)/.exec(await next(child.stdout, 'data'))?.[1]);
+    child.stdout.resume();
     const url = `http://localhost:${port}`;
 
-    return { url, child, ...createClients(t, url) };
+    return { url, port, child, ...createClients(t, url) };
 }
 
 function createClients(t, url) {

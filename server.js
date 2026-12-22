@@ -2,12 +2,17 @@ const http = require('http');
 const { Server } = require('socket.io');
 
 function createServer() {
-    const app = http.createServer();
+    const app = http.createServer(onRequest);
     const io = new Server(app);
 
     io.on('connect', onConnect);
 
     return { app, io };
+}
+
+// Socket.IO answers its own requests; everything else ends up here.
+function onRequest(request, response) {
+    response.writeHead(request.url === '/health' ? 200 : 404).end();
 }
 
 function onConnect(socket) {
