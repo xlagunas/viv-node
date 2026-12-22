@@ -1,9 +1,10 @@
 const http = require('http');
 const { Server } = require('socket.io');
 
-function createServer() {
+// corsOrigins: origins of the web pages allowed to connect. Native apps don't need it.
+function createServer({ corsOrigins = [] } = {}) {
     const app = http.createServer(onRequest);
-    const io = new Server(app);
+    const io = new Server(app, { cors: { origin: corsOrigins } });
 
     io.on('connect', onConnect);
 
