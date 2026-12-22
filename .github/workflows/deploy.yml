@@ -5,28 +5,46 @@ name: Build & Deploy
 on:
   push:
     branches: [master]
+  # Rollback: executa'l a mà amb el SHA complet d'un commit ja desplegat.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "SHA complet del commit a desplegar (buit = construir l'actual)"
+        required: false
+
+# Un desplegament cada vegada; no en cancel·la cap a mitges.
+concurrency:
+  group: deploy
 
 jobs:
+  test:
+    if: ${{ !inputs.tag }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  # En un rollback no es construeix res: la imatge ja és a GHCR.
   build-image:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Cal el driver docker-container perquè `cache-to: type=gha` funcioni.
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build & push image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true
@@ -39,13 +57,15 @@ jobs:
 
   deploy:
     needs: build-image
+    # build-image se salta en un rollback; només ens aturem si ha fallat.
+    if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Copy compose file to VPS
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
@@ -55,11 +75,17 @@ jobs:
 
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1
+        env:
+          APP_TAG: ${{ inputs.tag || github.sha }}
         with:
+          envs: APP_TAG
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          # --wait: el desplegament falla si el contenidor no arriba a "healthy".
           script: |
+            set -e
             cd /opt/viv-node
+            export APP_TAG
             docker compose pull
-            docker compose up -d --remove-orphans
+            docker compose up -d --remove-orphans --wait --wait-timeout 60
