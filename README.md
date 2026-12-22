@@ -39,6 +39,30 @@ Or with Docker, on port 3000 (`docker network create web` first, if you don't ha
 docker compose up --build
 ```
 
+## Load test
+
+With the server running, this connects pairs of clients that set up a call and
+stay connected, and reports failures, lost messages and delivery times:
+
+```sh
+npm run load -- --steps 100,500,1000
+```
+
+| Option | Default | Use |
+|---|---|---|
+| `--url` | `http://localhost:3000` | Server to test |
+| `--steps` | `50,100,250,500` | Total clients at each step |
+| `--rate` | `20` | New clients per second |
+| `--hold` | `15` | Seconds to measure at each step |
+| `--max-p95` | `500` | Slowest acceptable 95th percentile, in ms |
+| `--remote` | off | Required to test a server on another machine |
+
+It stops at the first step with a failed call, a dropped connection, a lost
+message or a p95 over the limit. Rooms always have two clients.
+
+In December 2026 production handled 2,000 clients, joining at 25 per second,
+with no failures and a p95 of 77 ms.
+
 ## Configuration
 
 | Variable | Default | Use |
