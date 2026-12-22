@@ -8,6 +8,9 @@ services:
     image: ghcr.io/xlagunas/viv-node:${APP_TAG:-latest}
     restart: unless-stopped
     mem_limit: 256m
+    environment:
+      # Orígens web permesos, separats per comes. Buit = cap (l'app Android no el necessita).
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
     expose:
       - "3000"            # port INTERN; no es publica a l'amfitrió (Caddy hi arriba per la xarxa)
     networks:

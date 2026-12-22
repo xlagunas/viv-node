@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "description": "viv's backend implementation written in nodejs",
   "main": "index.js",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
     "start": "node index.js",
