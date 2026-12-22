@@ -13,7 +13,7 @@
   "author": "xavier.lagunas@gmail.com",
   "license": "MIT",
   "dependencies": {
-    "socket.io": "4.8.3"
+    "socket.io": "4.8.4"
   },
   "devDependencies": {
     "socket.io-client": "^4.8.4"
