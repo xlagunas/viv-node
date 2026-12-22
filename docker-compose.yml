@@ -1,22 +1,22 @@
-# BASE (= PRODUCCIÓ). És l'únic fitxer que el deploy copia al VPS.
-# El servei es diu "viv-node" perquè el Caddyfile de xlagunas-infra fa
-# reverse_proxy viv-node:3000. NO publica cap port al host: Caddy hi
-# arriba per la xarxa "web". En DEV, docker-compose.override.yml hi
-# afegeix `build: .` i publica el port 3000 al host.
+# BASE (= PRODUCTION). The only file the deploy copies to the VPS.
+# The service is called "viv-node" because the Caddyfile in xlagunas-infra does
+# reverse_proxy viv-node:3000. It does NOT publish any port on the host: Caddy
+# reaches it through the "web" network. In DEV, docker-compose.override.yml
+# adds `build: .` and publishes port 3000 on the host.
 services:
   viv-node:
     image: ghcr.io/xlagunas/viv-node:${APP_TAG:-latest}
     restart: unless-stopped
     mem_limit: 256m
     environment:
-      # Orígens web permesos, separats per comes. Buit = cap (l'app Android no el necessita).
+      # Allowed web origins, separated by commas. Empty = none (the Android app doesn't need it).
       CORS_ORIGIN: ${CORS_ORIGIN:-}
     expose:
-      - "3000"            # port INTERN; no es publica a l'amfitrió (Caddy hi arriba per la xarxa)
+      - "3000"            # INTERNAL port; not published on the host (Caddy reaches it through the network)
     networks:
-      - web               # perquè Caddy hi arribi (resol per l'àlies "viv-node")
+      - web               # so Caddy can reach it (resolves through the "viv-node" alias)
 
-# La xarxa "web" la CREA l'infra (xlagunas-infra). Aquí és external.
+# The "web" network is CREATED by the infra (xlagunas-infra). Here it is external.
 networks:
   web:
     external: true

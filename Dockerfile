@@ -1,10 +1,10 @@
-# Servidor Socket.IO. Escolta a 0.0.0.0:3000 dins el contenidor
-# (PORT a index.js) → Caddy hi arriba per la xarxa "web".
+# Socket.IO server. Listens on 0.0.0.0:3000 inside the container
+# (PORT in index.js); Caddy reaches it through the "web" network.
 FROM node:26-alpine
 
 WORKDIR /app
 
-# Instal·lació reproduïble des del lockfile, només deps de producció.
+# Reproducible install from the lockfile, production dependencies only.
 COPY package*.json ./
 RUN npm ci --omit=dev
 
@@ -13,7 +13,7 @@ COPY index.js server.js ./
 ENV NODE_ENV=production
 EXPOSE 3000
 
-# Usuari sense privilegis que ja porta la imatge oficial de Node.
+# Unprivileged user that ships with the official Node image.
 USER node
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --start-interval=1s \

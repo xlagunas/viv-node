@@ -1,4 +1,4 @@
-# Lint, tests i auditoria. S'executa a cada PR, i deploy.yml el crida abans de desplegar.
+# Lint, tests and audit. Runs on every PR, and deploy.yml calls it before deploying.
 name: CI
 
 on:
