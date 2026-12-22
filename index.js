@@ -1,40 +1,17 @@
-const app = require('http').createServer();
-const io = require("socket.io")(app);
+const { createServer } = require('./server');
 
-app.listen(3000);
+const corsOrigins = (process.env.CORS_ORIGIN || '').split(',').map((origin) => origin.trim()).filter(Boolean);
+const { app, io } = createServer({ corsOrigins });
 
-io.on('connect', onConnect);
+app.listen(process.env.PORT || 3000, () => {
+    console.log('Listening on port ' + app.address().port);
+});
 
-function onConnect(socket) {
-    logMessage(socket, 'New user connected');
-    onJoinRoom(socket);
-    handleDirectMessage(socket);
-    onDisconnect(socket)
-}
-
-function onJoinRoom(socket) {
-    socket.on('JOIN_ROOM', (data) => {
-        socket.join(data);
-        logMessage(socket, 'Joined room [' + data + ']');
-        socket.to(data).emit('NEW_USER', socket.id);
-    })
-}
-
-//data message should contain: from, to, content
-function handleDirectMessage(socket) {
-    socket.on('DIRECT_MESSAGE', (data) => {
-        const jsonData = JSON.parse(data);
-        logMessage(socket, 'Direct message sent to [' + jsonData.to + '] of type: ['+jsonData.type+']');
-        socket.to(jsonData.to).emit('DIRECT_MESSAGE', data)
+// Node ignores SIGTERM when it runs as PID 1 in a container, so without this
+// Docker waits 10 seconds and then kills it.
+for (const signal of ['SIGTERM', 'SIGINT']) {
+    process.once(signal, () => {
+        console.log(signal + ' received, shutting down');
+        io.close();
     });
-}
-
-function onDisconnect(socket) {
-    socket.on('disconnect', () => {
-        logMessage(socket, 'Disconnected')
-    })
-}
-
-function logMessage(socket, message) {
-    console.log('[' + socket.id + '] ' + message)
 }

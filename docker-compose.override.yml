@@ -1,6 +1,6 @@
-# DEV ONLY — `docker compose` el fusiona sobre docker-compose.yml automàticament.
-# El deploy NOMÉS copia docker-compose.yml al VPS, així que això MAI arriba a prod.
-# En DEV: construeix la imatge localment i publica el port 3000 al host.
+# DEV ONLY: `docker compose` merges this over docker-compose.yml automatically.
+# The deploy ONLY copies docker-compose.yml to the VPS, so this NEVER reaches production.
+# In DEV: builds the image locally and publishes port 3000 on the host.
 services:
   viv-node:
     build: .
