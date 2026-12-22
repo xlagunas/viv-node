@@ -4,6 +4,7 @@
   "description": "viv's backend implementation written in nodejs",
   "main": "index.js",
   "scripts": {
+    "lint": "eslint --max-warnings=0 .",
     "start": "node index.js",
     "test": "node --test --test-timeout=5000 --test-force-exit \"test/*.test.js\""
   },
@@ -16,6 +17,9 @@
     "socket.io": "4.8.4"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "socket.io-client": "^4.8.4"
   }
 }
