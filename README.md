@@ -76,6 +76,12 @@ with no failures and a p95 of 77 ms.
 
 Every push to `master` runs the tests, builds the image and deploys it to the VPS.
 
+GitHub enters the VPS with an SSH key, the secret `DEPLOY_KEY`, that can only deploy
+commits that are in `master`. The script that limits it, and how to set it up, are in
+[andrtc_backend](https://github.com/xlagunas/andrtc_backend#deployment): the key of this
+project has `viv-node` in its line of `authorized_keys`. `deploy/known_hosts` has the
+identity of the server.
+
 To roll back, run the **Build & Deploy** workflow by hand with the full SHA of a
 commit that was deployed before. Running `docker compose up` by hand on the VPS
 uses the `latest` image unless you set `APP_TAG`.
