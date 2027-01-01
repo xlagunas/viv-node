@@ -8,6 +8,11 @@ services:
     image: ghcr.io/xlagunas/viv-node:${APP_TAG:-latest}
     restart: unless-stopped
     mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       # Allowed web origins, separated by commas. Empty = none (the Android app doesn't need it).
       CORS_ORIGIN: ${CORS_ORIGIN:-}
