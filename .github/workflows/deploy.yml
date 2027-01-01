@@ -64,28 +64,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Copy compose file to VPS
-        uses: appleboy/scp-action@v1.0.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "docker-compose.yml"     # ONLY the base file -> production stays clean
-          target: /opt/viv-node
-
+      # The key can do nothing else, and the server takes the compose file from GitHub: see README.md
       - name: Deploy over SSH
-        uses: appleboy/ssh-action@v1
         env:
-          APP_TAG: ${{ inputs.tag || github.sha }}
-        with:
-          envs: APP_TAG
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          # --wait: the deploy fails if the container does not become "healthy".
-          script: |
-            set -e
-            cd /opt/viv-node
-            export APP_TAG
-            docker compose pull
-            docker compose up -d --remove-orphans --wait --wait-timeout 60
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          TAG: ${{ inputs.tag || github.sha }}
+        run: |
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/key"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
+          ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o HostKeyAlias=vps -o UserKnownHostsFile=deploy/known_hosts "$VPS_USER@$VPS_HOST" "deploy $TAG"
